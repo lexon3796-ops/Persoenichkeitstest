@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>3-Typen Test</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    text-align: center;
+  }
+
+  h1 {
+    text-align: center;
+  }
+
+  .question {
+    margin: 15px 0;
+    text-align: left;
+  }
+
+  .answers label {
+    margin-right: 15px;
+  }
+
+  #submitBtn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+  }
+
+  canvas {
+    display: block;
+    margin: 30px auto;
+  }
+
+  #description {
+    font-weight: bold;
+    margin-top: 10px;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>3-Typen Persönlichkeitstest</h1>
+<form id="quizForm"></form>
+<button id="submitBtn">Ergebnis anzeigen</button>
+
+<canvas id="triangleCanvas" width="400" height="420"></canvas>
+<div id="description"></div>
+
+<script>
+const questions = [
+  { text: "Ich vermeide Streit, selbst wenn ich anderer Meinung bin.", type: "mausig" },
+  { text: "Mir ist wichtig, dass sich alle verstehen.", type: "mausig" },
+  { text: "Ich helfe anderen oft, auch ohne Gegenleistung.", type: "mausig" },
+  { text: "Ich halte mich eher im Hintergrund.", type: "mausig" },
+  { text: "Ich passe mich an, um Konflikte zu vermeiden.", type: "mausig" },
+  { text: "Ich fühle mich unwohl, wenn jemand wegen mir enttäuscht ist.", type: "mausig" },
+  { text: "Ich gebe oft nach, um die Situation zu entspannen.", type: "mausig" },
+  { text: "Ich bin eher vorsichtig im Umgang mit anderen.", type: "mausig" },
+  { text: "Ich wirke auf viele eher ruhig und freundlich.", type: "mausig" },
+  { text: "Ich versuche, es möglichst allen recht zu machen.", type: "mausig" },
+
+  { text: "Ich sage Dinge, die andere bewusst provozieren.", type: "fotzig" },
+  { text: "Ich kann ziemlich hart reagieren, wenn mich jemand nervt.", type: "fotzig" },
+  { text: "Ich nutze Situationen auch mal zu meinem Vorteil, selbst wenn andere darunter leiden.", type: "fotzig" },
+  { text: "Ich gehe Konflikten nicht aus dem Weg, sondern verschärfe sie eher.", type: "fotzig" },
+  { text: "Ich finde es manchmal lustig, andere aus der Reserve zu locken.", type: "fotzig" },
+  { text: "Ich kann respektlos sein, wenn ich jemanden nicht mag.", type: "fotzig" },
+  { text: "Ich handle manchmal, ohne Rücksicht auf andere.", type: "fotzig" },
+  { text: "Ich überschreite bewusst Grenzen.", type: "fotzig" },
+  { text: "Ich reagiere schnell gereizt oder aggressiv.", type: "fotzig" },
+  { text: "Ich sage auch Dinge, von denen ich weiß, dass sie verletzend sind.", type: "fotzig" },
+
+  { text: "Ich sage offen meine Meinung, egal was andere denken.", type: "atzig" },
+  { text: "Ich wirke auf andere oft laut oder direkt.", type: "atzig" },
+  { text: "Ich halte mich nicht gern an gesellschaftliche Erwartungen.", type: "atzig" },
+  { text: "Ich bin eher unkonventionell in meinem Verhalten.", type: "atzig" },
+  { text: "Ich nehme selten Rücksicht auf „wie man etwas machen sollte“.", type: "atzig" },
+  { text: "Ich handle oft spontan statt lange nachzudenken.", type: "atzig" },
+  { text: "Ich sage Dinge oft ungefiltert heraus.", type: "atzig" },
+  { text: "Ich falle durch meine Art schnell auf.", type: "atzig" },
+  { text: "Ich mache mein eigenes Ding, egal ob es anderen passt.", type: "atzig" },
+  { text: "Ich wirke auf manche Menschen etwas plump oder grob.", type: "atzig" }
+];
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+const form = document.getElementById('quizForm');
+const shuffledQuestions = shuffle(questions);
+
+shuffledQuestions.forEach((q, index) => {
+  const div = document.createElement('div');
+  div.className = "question";
+  div.innerHTML = `<strong>Frage ${index + 1}:</strong> ${q.text}
+  <div class="answers">
+    <label><input type="radio" name="q${index}" value="1"> 1</label>
+    <label><input type="radio" name="q${index}" value="2"> 2</label>
+    <label><input type="radio" name="q${index}" value="3"> 3</label>
+    <label><input type="radio" name="q${index}" value="4"> 4</label>
+  </div>`;
+  form.appendChild(div);
+});
+
+document.getElementById('submitBtn').addEventListener('click', () => {
+  const scores = { mausig: 0, fotzig: 0, atzig: 0 };
+
+  shuffledQuestions.forEach((q, i) => {
+    const val = document.querySelector(`input[name="q${i}"]:checked`);
+    if (val) scores[q.type] += parseInt(val.value);
+  });
+
+  drawTriangle(scores);
+});
+
+function drawTriangle(scores) {
+  const canvas = document.getElementById('triangleCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const padding = 40;
+  const size = canvas.width - padding * 2;
+  const height = size * Math.sqrt(3) / 2;
+
+  const centerX = canvas.width / 2;
+  const topY = padding;
+
+  const top = { x: centerX, y: topY };
+  const left = { x: centerX - size / 2, y: topY + height };
+  const right = { x: centerX + size / 2, y: topY + height };
+
+  // Rahmen
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(top.x, top.y);
+  ctx.lineTo(left.x, left.y);
+  ctx.lineTo(right.x, right.y);
+  ctx.closePath();
+  ctx.stroke();
+
+  // GRID
+  const steps = 10;
+  ctx.strokeStyle = "rgba(0,0,0,0.15)";
+  ctx.lineWidth = 1;
+
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+
+    drawLine(ctx, lerpPoint(left, top, t), lerpPoint(right, top, t));
+    drawLine(ctx, lerpPoint(left, right, t), lerpPoint(top, right, t));
+    drawLine(ctx, lerpPoint(top, left, t), lerpPoint(right, left, t));
+  }
+
+  ctx.strokeStyle = "black";
+
+  // Punkt berechnen
+  const total = scores.mausig + scores.fotzig + scores.atzig;
+
+  const px = (scores.mausig * top.x +
+              scores.fotzig * right.x +
+              scores.atzig * left.x) / total;
+
+  const py = (scores.mausig * top.y +
+              scores.fotzig * right.y +
+              scores.atzig * left.y) / total;
+
+  ctx.fillStyle = "red";
+  ctx.beginPath();
+  ctx.arc(px, py, 8, 0, 2 * Math.PI);
+  ctx.fill();
+
+  // Labels
+  ctx.fillStyle = "black";
+  ctx.font = "16px Arial";
+
+  ctx.fillText("🐭 Mausig", top.x - 40, top.y - 10);
+  ctx.fillText("🔥 Fotzig", right.x + 10, right.y + 5);
+  ctx.fillText("⚡ Atzig", left.x - 60, left.y + 5);
+
+  // Beschreibung
+  const max = Math.max(scores.mausig, scores.fotzig, scores.atzig);
+  let description = "";
+
+  if (max === scores.mausig)
+    description = "Du bist eher 🐭 Mausig: lieb, angepasst, konfliktscheu.";
+  else if (max === scores.fotzig)
+    description = "Du bist eher 🔥 Fotzig: provokativ, direkt, durchsetzungsstark.";
+  else
+    description = "Du bist eher ⚡ Atzig: selbstbewusst, direkt, unkonventionell.";
+
+  document.getElementById('description').innerText = description;
+}
+
+function lerpPoint(a, b, t) {
+  return {
+    x: a.x + (b.x - a.x) * t,
+    y: a.y + (b.y - a.y) * t
+  };
+}
+
+function drawLine(ctx, p1, p2) {
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.stroke();
+}
+</script>
+
+</body>
+</html>
